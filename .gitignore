@@ -1,0 +1,18 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+**/__pycache__/
+*.pyc
+
+# Test & tooling caches
+.pytest_cache/
+.mypy_cache/
+
+# Logs
+logs/
+**/logs/
+
+# Env files
+.env
