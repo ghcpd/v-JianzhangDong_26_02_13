@@ -1,0 +1,29 @@
+{
+  "dependency_issues": [
+    {
+      "issue": "requirements.txt used pinned, outdated versions",
+      "fix": "Switched to wide version ranges aligned with pyproject.toml and upgraded to latest compatible releases",
+      "details": "Original requirements locked to old releases that conflicted with Python 3.14 and new package APIs. Modern ranges allow pip resolver to pick wheels for 3.14."
+    },
+    {
+      "issue": "pyproject specified requires-python >=3.14 (future version)",
+      "fix": "Lowered to >=3.10 to be realistic; environment still uses 3.14 but allows installation on older interpreters.",
+      "details": "3.14 not yet widely available; dependency wheels missing, so using >=3.10 keeps flexibility."
+    },
+    {
+      "issue": "Code imported BaseSettings from pydantic (v2 moved it)",
+      "fix": "Updated config.py to import BaseSettings from pydantic-settings and adjusted configuration syntax.",
+      "details": "Pydantic v2 removed BaseSettings to separate package; updating code avoids ImportError."
+    },
+    {
+      "issue": "FastAPI/TestClient incompatibility with httpx versions and Python 3.14",
+      "fix": "Upgraded to FastAPI/Starlette/httpx latest releases; dropped older versions and removed cgi-dependent httpx 0.23.",
+      "details": "Updated dependencies ensured compatibility with Python 3.14 and avoid cgi module removal errors."
+    },
+    {
+      "issue": "pytest version 7.x broke under Python 3.14 due to AST changes",
+      "fix": "Raised pytest requirement to >=9.0 which is Python 3.14 compatible.",
+      "details": "AST.Str removal triggered errors; newer pytest handles this."
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+# Role & Objective
+
+You are a senior DevOps/Python engineer. Your task is to diagnose and fix all dependency issues in a Python project, create a fully functional isolated environment with all necessary deployment artifacts, and ensure all tests pass without modifying any test files.
+
+# Inputs & Context
+
+- Source project location: `issue/` folder in the current workspace
+- The project contains Python application code in `app/` directory and tests in `tests/` directory
+- Current dependencies are specified in `requirements.txt` and `pyproject.toml` but have compatibility issues
+- All existing tests must pass without any modifications to test files
+
+# Step-by-Step Instructions
+
+## 1. Create Isolated Working Directory
+
+Create a new folder named `issue_fixed` in the workspace root and copy all contents from the `issue/` folder into it. All subsequent operations must be performed within `issue_fixed/` without touching any files in the original `issue/` folder.
+
+## 2. Backup and Analyze Dependencies
+
+- Create a backup of the original `requirements.txt` as `requirements.txt.bak`
+- Analyze both `requirements.txt` and `pyproject.toml` to identify all dependency issues including:
+  - Version conflicts between packages
+  - Deprecated or outdated package versions
+  - Missing dependencies required by the code
+  - Python version compatibility issues
+  - Import path changes (e.g., pydantic v1 vs v2 API differences)
+
+## 3. Fix Dependencies
+
+- Update `requirements.txt` with corrected package versions that are mutually compatible
+- Update `pyproject.toml` to reflect compatible Python version requirements and dependencies
+- If the code imports from packages that have changed APIs (e.g., `BaseSettings` moved from `pydantic` to `pydantic-settings`), update the application code in `app/` to use correct import paths
+- Ensure all package versions work with the available Python interpreter
+
+## 4. Set Up Virtual Environment
+
+- If a `.venv/` directory already exists in `issue_fixed/`, delete it completely
+- Create a fresh Python virtual environment at `issue_fixed/.venv/`
+- Upgrade pip, setuptools, and wheel in the virtual environment
+- Install all dependencies from the corrected `requirements.txt`
+- Verify installation succeeded without errors
+
+## 5. Validate Tests Pass
+
+- Run all tests in `tests/` folder using pytest with the virtual environment
+- Verify that all tests pass (3 tests expected: test_api, test_config, test_processor)
+- Do NOT modify any test files; only fix the environment and dependencies
+- If tests fail, iterate on dependency fixes until all tests pass
+
+## 6. Generate Dependency Change Report
+
+Create `report.json` in `issue_fixed/` documenting:
+```json
+{
+  "summary": "Brief overview of fixes",
+  "issues_found": [
+    {
+      "issue": "Description of problem",
+      "impact": "What failed or broke",
+      "resolution": "How it was fixed"
+    }
+  ],
+  "dependency_changes": [
+    {
+      "package": "package-name",
+      "old_version": "old version spec",
+      "new_version": "new version spec",
+      "reason": "Why changed"
+    }
+  ],
+  "code_modifications": [
+    {
+      "file": "path/to/file",
+      "change": "Description of change",
+      "reason": "Why needed"
+    }
+  ]
+}
+```
+
+## 7. Create Deployment Scripts
+
+### Dockerfile
+Create a `Dockerfile` that:
+- Uses an appropriate Python base image
+- Copies the application code
+- Installs dependencies from requirements.txt
+- Exposes port 8000
+- Runs the application with uvicorn
+
+### setup.sh (Linux/macOS)
+Create a `setup.sh` bash script that:
+- Creates the virtual environment at `.venv/`
+- Upgrades pip, setuptools, wheel
+- Installs all dependencies from requirements.txt
+- Is executable (chmod +x)
+
+### run_test.bat (Windows)
+Create a `run_test.bat` batch script that:
+- Activates the `.venv` virtual environment
+- Runs pytest on the tests/ folder
+- Saves output to `logs/test_run.log`
+- Creates the logs/ directory if it doesn't exist
+
+### run_test.sh (Linux/macOS)
+Create a `run_test.sh` bash script that:
+- Activates the `.venv` virtual environment
+- Runs pytest on the tests/ folder
+- Saves output to `logs/test_run.log`
+- Creates the logs/ directory if it doesn't exist
+- Is executable (chmod +x)
+
+## 8. Create Test Automation Script
+
+Create `auto_test.py` in `issue_fixed/` that:
+- Locates the virtual environment at `.venv/`
+- Runs pytest on the `tests/` directory using the virtual environment's Python interpreter
+- Captures stdout and stderr
+- Creates the `logs/` directory if it doesn't exist
+- Writes complete test output to `logs/test_run.log`
+- Prints a summary message indicating success/failure and log file location
+- Returns appropriate exit code
+
+## 9. Create Logs Directory
+
+- Create an empty `logs/` directory in `issue_fixed/`
+- This directory will be populated by test runner scripts
+
+## 10. Create README
+
+Create `README.md` in `issue_fixed/` containing:
+- Project overview
+- Prerequisites (Python version)
+- Setup instructions for Windows, Linux, and macOS
+- How to run tests using each platform's test script
+- How to use auto_test.py
+- Docker build and run instructions
+- Summary of dependency fixes made
+- Project structure overview
+
+## 11. Create .gitignore
+
+Create `.gitignore` in `issue_fixed/` that excludes:
+- `.venv/`
+- `logs/`
+- `__pycache__/`
+- `*.pyc`
+- `*.pyo`
+- `*.egg-info/`
+- `.pytest_cache/`
+
+# Output Specification
+
+The `issue_fixed/` directory must contain:
+
+```
+issue_fixed/
+├── .gitignore
+├── .venv/                     # Virtual environment with all dependencies
+├── auto_test.py               # Python test runner script
+├── Dockerfile                 # Container build file
+├── logs/                      # Directory for test output (initially empty)
+├── pyproject.toml             # Fixed Python project config
+├── README.md                  # Complete setup and usage documentation
+├── report.json                # Dependency change documentation
+├── requirements.txt           # Fixed dependencies
+├── requirements.txt.bak       # Backup of original
+├── run_test.bat               # Windows test runner
+├── run_test.sh                # Unix test runner
+├── setup.sh                   # Unix environment setup
+├── app/                       # Application code (fixed if needed)
+│   ├── __init__.py
+│   ├── client.py
+│   ├── config.py
+│   ├── main.py
+│   ├── models.py
+│   └── processor.py
+└── tests/                     # Tests (unchanged)
+    ├── test_api.py
+    ├── test_config.py
+    └── test_processor.py
+```
+
+# Constraints & Preferences
+
+- **Isolation**: Never modify anything in the original `issue/` folder
+- **Test Integrity**: Never modify any files in `tests/` directory
+- **Compatibility**: All dependencies must be compatible with the system's Python version
+- **Completeness**: All scripts must be fully functional and tested
+- **Documentation**: README must be comprehensive and accurate
+- **Cross-platform**: Scripts must work on Windows, Linux, and macOS where applicable
+- **Log Generation**: Test runner scripts MUST successfully create and populate `logs/test_run.log` with test output
+
+# Quality Gates
+
+Before completion, verify:
+
+1. ✓ All files have been copied from `issue/` to `issue_fixed/`
+2. ✓ Original `requirements.txt` has been backed up to `requirements.txt.bak`
+3. ✓ Virtual environment `.venv/` exists and contains all required packages
+4. ✓ Running pytest in the virtual environment passes all 3 tests
+5. ✓ `report.json` accurately documents all changes made
+6. ✓ All deployment scripts (Dockerfile, setup.sh, run_test.bat, run_test.sh) are created
+7. ✓ `auto_test.py` successfully runs and creates `logs/test_run.log` containing test output
+8. ✓ `logs/` directory exists and contains test output after running test scripts
+9. ✓ `README.md` provides complete setup and usage instructions
+10. ✓ `.gitignore` excludes the virtual environment and logs
+11. ✓ No files in the original `issue/` folder have been modified
+
+Execute all test runner scripts (auto_test.py, run_test.bat, or run_test.sh) to confirm they successfully populate the logs directory with test output. The logs folder must not be empty after execution.
