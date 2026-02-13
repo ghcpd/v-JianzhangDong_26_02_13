@@ -1,0 +1,16 @@
+# modern ranges that support Python 3.14 and latest libraries
+fastapi>=0.110
+uvicorn>=0.29
+pydantic>=2.6
+pydantic-settings>=1.0
+httpx>=0.27
+pandas>=2.2
+numpy>=1.26
+tenacity>=8.2
+python-dotenv>=1.0
+structlog>=24.1
+python-dateutil>=2.9
+
+# development/test dependencies
+pytest>=9.0,<10
+
