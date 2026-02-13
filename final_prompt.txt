@@ -1,0 +1,27 @@
+## Environment Setup Issues
+
+Hey,
+
+I'm having trouble getting this project to run properly. The dependencies seem off and I need help getting everything working in a clean environment.
+
+**What I need:**
+
+Create a new folder called `issue_fixed` and set everything up there (don't touch the original files). I need you to:
+
+1. Check what's wrong with the dependencies and fix them. Make sure to backup the original requirements.txt first.
+
+2. Set up a fresh virtual environment in `.venv/` with all the correct packages installed. If `.venv/` already exists, delete it and start fresh.
+
+3. Generate a report.json that documents any dependency changes you made - what was wrong, what you changed, and why.
+
+4. Create deployment scripts (Dockerfile, setup.sh for Linux/macOS, and run_test.bat/run_test.sh for running tests on different platforms).
+
+5. Write an auto_test.py script that automatically runs all tests in the tests/ folder using the .venv environment and saves results to logs/test_run.log.
+
+6. Add a README with setup instructions and how to run everything.
+
+7. Update .gitignore to exclude .venv/.
+
+**Important:** All existing tests in tests/ folder must pass without any modifications to the test files. Don't change the tests, just make the environment work.
+
+Thanks!
