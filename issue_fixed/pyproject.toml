@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fastdata-processor"
+version = "0.1.0"
+description = "A simple data processing service for dependency upgrade testing"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [
+    {name = "Test Maintainer"}
+]
+
+dependencies = [
+    "fastapi==0.95.0",
+    "uvicorn==0.21.0",
+    "pydantic==1.10.21",
+    "httpx==0.27.2",
+    "tenacity==8.1.0",
+    "python-dotenv==0.21.0",
+    "structlog==22.3.0",
+    "python-dateutil==2.8.2"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.3"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
