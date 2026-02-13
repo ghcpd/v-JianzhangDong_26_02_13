@@ -1,0 +1,202 @@
+## Role & Objective
+
+You are a senior Python DevOps engineer. Your task is to diagnose and fix dependency issues in a Python project, then set up a complete, working development environment with automated testing infrastructure.
+
+## Inputs & Context
+
+- Source code location: `issue/` directory containing:
+  - `app/` folder with Python application code
+  - `tests/` folder with test files (test_api.py, test_config.py, test_processor.py)
+  - `requirements.txt` (potentially broken)
+  - `pyproject.toml` (potentially broken)
+- Target location: Create everything in a new `issue_fixed/` folder
+- Constraint: Do NOT modify any test files; they must pass as-is
+
+## Step-by-Step Instructions
+
+### 1. Initial Setup
+- Create `issue_fixed/` directory
+- Copy all content from `issue/` to `issue_fixed/`
+- Create `issue_fixed/requirements.txt.backup` as a copy of the original `requirements.txt`
+
+### 2. Dependency Diagnosis & Fixes
+- Read and analyze `issue_fixed/requirements.txt`, `issue_fixed/pyproject.toml`, and all code in `issue_fixed/app/`
+- Read all test files in `issue_fixed/tests/` to understand required dependencies
+- Identify version conflicts, missing packages, and incompatibilities
+- Common issues to check:
+  - Pydantic v1 vs v2 migration (check if code uses BaseSettings)
+  - Missing `pydantic-settings` for Pydantic v2
+  - FastAPI, httpx, pandas version compatibility
+  - Python version compatibility
+- Fix `issue_fixed/requirements.txt` with compatible versions
+- If code uses `from pydantic import BaseSettings`, update imports to use `pydantic-settings`
+
+### 3. Virtual Environment Setup
+- If `issue_fixed/.venv/` exists, delete it completely
+- Create fresh virtual environment at `issue_fixed/.venv/`
+- Install all packages from corrected `issue_fixed/requirements.txt`
+- Verify installation by importing key packages (fastapi, pydantic, pytest, httpx, pandas)
+
+### 4. Test Validation
+- Run all tests in `issue_fixed/tests/` using the virtual environment's Python
+- Command: `.venv/Scripts/python -m pytest tests/ -v` (Windows) or `.venv/bin/python -m pytest tests/ -v` (Unix)
+- All tests MUST pass without modifications to test files
+- If tests fail, diagnose and fix only dependency/environment issues, not test code
+
+### 5. Create report.json
+Generate a JSON file documenting all changes:
+```json
+{
+  "summary": "Brief description of issues found",
+  "changes": [
+    {
+      "file": "requirements.txt",
+      "issue": "Description of what was wrong",
+      "fix": "What was changed",
+      "reason": "Why this change was necessary"
+    }
+  ],
+  "dependency_updates": [
+    {
+      "package": "package-name",
+      "old_version": "old version or N/A",
+      "new_version": "new version",
+      "reason": "Why this version was chosen"
+    }
+  ],
+  "test_results": "All tests passing status"
+}
+```
+
+### 6. Create auto_test.py
+Write a Python script that:
+- Detects if `.venv/` exists in the current directory
+- Uses the virtual environment's Python executable to run pytest
+- Executes: `.venv/Scripts/python -m pytest tests/ -v` (Windows) or `.venv/bin/python -m pytest tests/ -v` (Unix)
+- Creates `logs/` directory if it doesn't exist
+- Captures ALL output (stdout + stderr) and writes to `logs/test_run.log`
+- Appends timestamp to each test run in the log file
+- Returns exit code based on test results
+- The script MUST actually execute and generate the log file successfully
+
+Example structure:
+```python
+import subprocess
+import sys
+import os
+from pathlib import Path
+from datetime import datetime
+
+# Create logs directory
+# Detect OS and construct venv python path
+# Run pytest with output capture
+# Write results to logs/test_run.log with timestamp
+# Exit with appropriate code
+```
+
+### 7. Create Deployment Scripts
+
+**Dockerfile:**
+- Base: python:3.10-slim or compatible version
+- Copy app/ and requirements.txt
+- Install dependencies
+- Expose port 8000
+- CMD to run FastAPI app
+
+**setup.sh (Unix):**
+```bash
+#!/bin/bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+echo "Setup complete. Run: source .venv/bin/activate"
+```
+
+**run_test.sh (Unix):**
+```bash
+#!/bin/bash
+.venv/bin/python -m pytest tests/ -v
+```
+
+**run_test.bat (Windows):**
+```batch
+@echo off
+.venv\Scripts\python -m pytest tests/ -v
+```
+
+Make all .sh files executable (chmod +x).
+
+### 8. Create README.md
+
+Include:
+- Project overview
+- Prerequisites (Python version)
+- Setup instructions for Windows/Linux/macOS
+- How to activate virtual environment
+- How to run tests (using auto_test.py, run_test.sh, run_test.bat)
+- How to run the application
+- Docker instructions
+- Troubleshooting common issues
+
+### 9. Create/Update .gitignore
+
+Include at minimum:
+```
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+logs/*.log
+```
+
+## Output Specification
+
+The `issue_fixed/` directory must contain:
+- `app/` - Application code (with any import fixes applied)
+- `tests/` - Test files (unmodified)
+- `requirements.txt` - Fixed dependencies
+- `requirements.txt.backup` - Original requirements file
+- `pyproject.toml` - Original or updated project config
+- `.venv/` - Fully set up virtual environment with all packages installed
+- `logs/` - Directory containing `test_run.log` with actual test execution results
+- `report.json` - Comprehensive change documentation
+- `Dockerfile` - Container configuration
+- `setup.sh` - Unix setup script (executable)
+- `run_test.sh` - Unix test runner (executable)
+- `run_test.bat` - Windows test runner
+- `auto_test.py` - Automated test script that successfully generates logs/test_run.log
+- `README.md` - Complete documentation
+- `.gitignore` - VCS ignore rules
+
+## Constraints & Preferences
+
+- Python Version: Use the system's available Python (check with `python --version`)
+- Package Versions: Prioritize stable, compatible versions; avoid pre-release versions
+- Code Style: Maintain existing code style in any edits
+- Critical: The `auto_test.py` script MUST execute successfully and populate `logs/test_run.log` with actual test run output
+- No modifications to test files under any circumstances
+- All tests must pass in the final environment
+
+## Quality Gates
+
+Before completion, verify:
+1. ✅ Virtual environment exists at `issue_fixed/.venv/` and contains all required packages
+2. ✅ Running `.venv/Scripts/python -m pytest tests/ -v` shows all tests passing
+3. ✅ `requirements.txt.backup` is an exact copy of the original requirements.txt
+4. ✅ `report.json` exists and documents all changes comprehensively
+5. ✅ All deployment scripts (Dockerfile, setup.sh, run_test.sh, run_test.bat) are created
+6. ✅ `auto_test.py` exists and successfully executes to generate `logs/test_run.log`
+7. ✅ `logs/test_run.log` contains actual test execution output with results
+8. ✅ `README.md` provides clear, complete setup and usage instructions
+9. ✅ `.gitignore` includes `.venv/` and other standard Python exclusions
+10. ✅ No test files have been modified
+
+Execute all steps comprehensively in a single pass. Do not stop until all quality gates are verified and the complete working environment is established with logs populated.

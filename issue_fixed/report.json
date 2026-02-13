@@ -1,0 +1,38 @@
+{
+  "dependency_issues": [
+    {
+      "problem": "requirements.txt contained outdated package versions (e.g., pydantic==1.10.2, fastapi==0.95.0) that were incompatible with the code expecting pydantic v2 features.",
+      "solution": "Updated requirements.txt to use compatible versions (pydantic==2.4.0, fastapi==0.104.0, etc.) that have precompiled wheels for Python 3.14.",
+      "why": "The code in config.py used BaseSettings from pydantic, which was deprecated in v2 and moved to pydantic-settings. Older versions would cause import errors."
+    },
+    {
+      "problem": "pyproject.toml was missing pydantic-settings dependency required for BaseSettings in pydantic v2.",
+      "solution": "Added 'pydantic-settings>=2.0' to dependencies in pyproject.toml.",
+      "why": "BaseSettings is now in a separate package in pydantic v2."
+    },
+    {
+      "problem": "config.py imported BaseSettings from pydantic instead of pydantic_settings.",
+      "solution": "Changed import in config.py from 'from pydantic import BaseSettings' to 'from pydantic_settings import BaseSettings'.",
+      "why": "In pydantic v2, BaseSettings is moved to pydantic-settings package."
+    },
+    {
+      "problem": "Python version requirement in pyproject.toml (>=3.14) required compatible package versions.",
+      "solution": "Selected package versions that support Python 3.14 and have precompiled wheels to avoid compilation issues.",
+      "why": "Some packages require Rust compilation for newer Python versions, which can fail in some environments."
+    }
+  ],
+  "backup_files": [
+    "requirements.txt.backup"
+  ],
+  "created_files": [
+    "report.json",
+    "Dockerfile",
+    "setup.sh",
+    "run_test.sh",
+    "run_test.bat",
+    "auto_test.py",
+    "README.md",
+    ".gitignore",
+    "logs/"
+  ]
+}
